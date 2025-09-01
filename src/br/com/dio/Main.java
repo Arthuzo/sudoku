@@ -2,17 +2,17 @@ package br.com.dio;
 
 import br.com.dio.model.Board;
 import br.com.dio.model.Space;
-
+import static br.com.dio.util.BoardTemplate.BOARD_TEMPLATE;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Scanner;
-import java.util.stream.Stream;
-
-import static br.com.dio.util.BoardTemplate.BOARD_TEMPLATE;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
+import java.util.Scanner;
 import static java.util.stream.Collectors.toMap;
+import java.util.stream.Stream;
+
+
 
 public class Main {
 
@@ -21,6 +21,9 @@ public class Main {
     private static Board board;
 
     private final static int BOARD_LIMIT = 9;
+
+    // cronômetro //
+    private static long startTime;
 
     public static void main(String[] args) {
         final var positions = Stream.of(args)
@@ -38,7 +41,8 @@ public class Main {
             System.out.println("5 - Verificar status do jogo");
             System.out.println("6 - limpar jogo");
             System.out.println("7 - Finalizar jogo");
-            System.out.println("8 - Sair");
+            System.out.println("8 - Cronômetro");
+            System.out.println("9 - Sair");
 
             option = scanner.nextInt();
 
@@ -50,7 +54,8 @@ public class Main {
                 case 5 -> showGameStatus();
                 case 6 -> clearGame();
                 case 7 -> finishGame();
-                case 8 -> System.exit(0);
+                case 8 -> showElapsedTime();
+                case 9 -> System.exit(0);
                 default -> System.out.println("Opção inválida, selecione uma das opções do menu");
             }
         }
@@ -61,7 +66,7 @@ public class Main {
             System.out.println("O jogo já foi iniciado");
             return;
         }
-
+        
         List<List<Space>> spaces = new ArrayList<>();
         for (int i = 0; i < BOARD_LIMIT; i++) {
             spaces.add(new ArrayList<>());
@@ -176,7 +181,19 @@ public class Main {
             System.out.println("Você ainda precisa preenhcer algum espaço");
         }
     }
-
+    
+    // Metodo Cronômetro //
+    private static void showElapsedTime() {
+        if (isNull(board)){
+            System.out.println("O jogo ainda não foi iniciado iniciado");
+            return;
+        }
+        long elapsedTime = System.currentTimeMillis() - startTime;
+        long seconds = (elapsedTime / 1000) % 60;
+        long minutes = (elapsedTime / (1000 * 60)) % 60;
+        long hours = (elapsedTime / (1000 * 60 * 60)) % 24;
+        System.out.printf("Tempo decorrido: %02d:%02d:%02d\n", hours, minutes, seconds);
+    }
 
     private static int runUntilGetValidNumber(final int min, final int max){
         var current = scanner.nextInt();
